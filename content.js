@@ -7,13 +7,14 @@
  *   3. ミュート対象のポストを引用したポスト
  * を非表示にする。
  *
- * --- 非表示のしかた (スクロールバーが頻繁に動く問題への対策) ---
+ * --- 非表示のしかた (高さとスクロールバー) ---
  * 非表示は hideMode で切り替える:
- *   - "invisible" (既定): visibility:hidden。領域(高さ)は残し、中身だけ不可視にする。
- *                         総スクロール高が変わらないのでスクロールバーが動かない。
- *   - "collapse":        display:none。詰めて隙間を残さないが総高さは縮む。
+ *   - "bar" (既定): 高さ 64px 固定の細いバー。中身は visibility:hidden で隠し、
+ *                   薄いプレースホルダを重ねる。元ポストが大きくても縦幅を取らない。
+ *                   旧設定 "invisible" も "bar" として扱う (後方互換)。
+ *   - "collapse":   display:none。詰めて隙間を残さない。
  *
- * さらにスクロールバーの連続移動を抑えるため:
+ * スクロールバーの連続移動を抑えるため:
  *   (a) MutationObserver のコールバックで *同期的に* スキャンし、
  *       requestAnimationFrame / setTimeout を挟まず "描画前に" 非表示化する
  *       (X が挿入した瞬間に高さが増えて見えてから消える、という二段動作を避ける)。
@@ -37,9 +38,9 @@
   const HIDE_MODE_KEY = "hideMode";
   const HIDDEN_CLASS = "xwmp-hidden";
   const MODE_COLLAPSE_CLASS = "xwmp-mode-collapse";
-  const MODE_INVISIBLE_CLASS = "xwmp-mode-invisible";
+  const MODE_BAR_CLASS = "xwmp-mode-bar";
 
-  const DEFAULT_HIDE_MODE = "invisible"; // "invisible" | "collapse"
+  const DEFAULT_HIDE_MODE = "bar"; // "bar" | "collapse" (旧 "invisible" は "bar" 扱い)
 
   const TWEET_SELECTOR = 'article[data-testid="tweet"]';
   const TWEET_TEXT_SELECTOR = '[data-testid="tweetText"]';
@@ -51,7 +52,7 @@
 
   /** @type {string[]} 登録されたミュートワード */
   let mutedWords = [];
-  /** @type {"invisible"|"collapse"} 非表示の実装 */
+  /** @type {"bar"|"collapse"} 非表示の実装 */
   let hideMode = DEFAULT_HIDE_MODE;
   /** @type {Set<string>} ミュート対象と判定されたポストの status ID */
   const mutedStatusIds = new Set();
@@ -251,7 +252,7 @@
     if (!root) return;
     const collapse = hideMode === "collapse";
     root.classList.toggle(MODE_COLLAPSE_CLASS, collapse);
-    root.classList.toggle(MODE_INVISIBLE_CLASS, !collapse);
+    root.classList.toggle(MODE_BAR_CLASS, !collapse);
   }
 
   // ------------------------------------------------------------------
@@ -263,7 +264,8 @@
   }
 
   function sanitizeMode(value) {
-    return value === "collapse" ? "collapse" : "invisible";
+    // 旧 "invisible" も "bar" に寄せる (後方互換)
+    return value === "collapse" ? "collapse" : "bar";
   }
 
   async function loadSettings() {

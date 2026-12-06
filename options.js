@@ -7,14 +7,14 @@
 
   const STORAGE_KEY = "mutedWords";
   const HIDE_MODE_KEY = "hideMode";
-  const DEFAULT_HIDE_MODE = "invisible";
+  const DEFAULT_HIDE_MODE = "bar";
 
   const form = document.getElementById("addForm");
   const input = document.getElementById("wordInput");
   const list = document.getElementById("wordList");
   const emptyMsg = document.getElementById("emptyMsg");
   const status = document.getElementById("status");
-  const modeInvisible = document.getElementById("modeInvisible");
+  const modeBar = document.getElementById("modeBar");
   const modeCollapse = document.getElementById("modeCollapse");
   const modeStatus = document.getElementById("modeStatus");
 
@@ -40,12 +40,20 @@
     });
     const value = data ? data[STORAGE_KEY] : [];
     words = Array.isArray(value) ? value.filter((w) => typeof w === "string") : [];
+
+    // 旧 "invisible" は "bar" に正規化して保存し直す
+    const storedMode = (data && data[HIDE_MODE_KEY]) || DEFAULT_HIDE_MODE;
+    const mode = storedMode === "collapse" ? "collapse" : "bar";
+    if (storedMode !== mode) {
+      await chrome.storage.sync.set({ [HIDE_MODE_KEY]: mode });
+    }
+
     render();
-    renderMode((data && data[HIDE_MODE_KEY]) || DEFAULT_HIDE_MODE);
+    renderMode(mode);
   }
 
   function describeMode(mode) {
-    return mode === "collapse" ? "詰めて表示（collapse）" : "高さを変えない（invisible）";
+    return mode === "collapse" ? "詰めて表示（collapse）" : "細いバー（bar・高さ64px）";
   }
 
   function extensionVersion() {
@@ -58,11 +66,11 @@
 
   function renderMode(mode) {
     const collapse = mode === "collapse";
-    if (modeInvisible) modeInvisible.checked = !collapse;
+    if (modeBar) modeBar.checked = !collapse;
     if (modeCollapse) modeCollapse.checked = collapse;
     if (modeStatus) {
       modeStatus.textContent =
-        "適用中: " + describeMode(collapse ? "collapse" : "invisible") +
+        "適用中: " + describeMode(collapse ? "collapse" : "bar") +
         " / 拡張機能 v" + extensionVersion();
     }
   }
@@ -129,7 +137,7 @@
   });
 
   // モード切替
-  if (modeInvisible) modeInvisible.addEventListener("change", () => { if (modeInvisible.checked) setMode("invisible"); });
+  if (modeBar) modeBar.addEventListener("change", () => { if (modeBar.checked) setMode("bar"); });
   if (modeCollapse) modeCollapse.addEventListener("change", () => { if (modeCollapse.checked) setMode("collapse"); });
 
   // 他タブ・ポップアップからの変更にも追従

@@ -2,8 +2,8 @@
  * X Word Mute Plus - screenshot generator
  *
  * Edge に拡張機能を読み込み、X 風のデモページで
- *   - invisible モード (薄いプレースホルダ表示) ライト / ダーク
- *   - プレースホルダの拡大
+ *   - bar モード (高さ 64px の細いバー) ライト / ダーク
+ *   - バーの拡大
  *   - collapse モード (詰めて非表示)
  * を撮影する。
  *
@@ -34,6 +34,7 @@ const post = (id, name, handle, time, text, opts = {}) => `
         <div class="body">
           <div class="head"><span class="name">${name}</span> <span class="handle">@${handle}</span> <span class="dot">·</span> <span class="time-text">${time}</span></div>
           <div class="text" data-testid="tweetText">${text}</div>
+          ${opts.mediaHeight ? `<div class="media" style="height:${opts.mediaHeight}px">画像</div>` : ""}
           <div class="actions"><span>💬 12</span><span>🔁 34</span><span>❤️ 210</span><span>📊</span></div>
         </div>
       </div>
@@ -80,12 +81,14 @@ function makeHtml() {
   .quote-head { display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:5px; }
   .quote .avatar { width:20px; height:20px; font-size:10px; }
   .quote .time { position:static; display:block; margin-top:6px; }
+  .media { margin-top:10px; border-radius:14px; background:#cfd9de; color:#536471; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  @media (prefers-color-scheme: dark) { .media { background:#2f3336; color:#71767b; } }
 </style></head>
 <body>
   <div class="app">
     <div class="topbar">ホーム</div>
     ${post("normal", "山田 太郎", "yamada", "1時間", "今日はいい天気ですね。散歩してきます ☀️", { statusId: 9001, color: "#1d9bf0" })}
-    ${post("muted", "ゲーム速報", "game_news", "2時間", "新作ゲームが発表されました！これは期待できる 🎮", { statusId: 1001, color: "#f91880" })}
+    ${post("muted", "ゲーム速報", "game_news", "2時間", "新作ゲームが発表されました！これは期待できる 🎮", { statusId: 1001, color: "#f91880", mediaHeight: 280 })}
     ${post("quote-word", "佐藤 花子", "hanako", "3時間", "これ見て！", {
       statusId: 1002, color: "#00ba7c",
       quote: quoteBox("ゲーム速報", "game_news", "新作ゲームが発表されました！これは期待できる 🎮", 1001),
@@ -127,13 +130,13 @@ async function main() {
       console.log("saved", join(OUT, `${prefix}.png`));
     }
 
-    // invisible (薄いプレースホルダ) ライト / ダーク
-    await shoot("invisible", "light", "invisible-light");
-    await shoot("invisible", "dark", "invisible-dark");
+    // bar (高さ64pxの細いバー) ライト / ダーク
+    await shoot("bar", "light", "bar-light");
+    await shoot("bar", "dark", "bar-dark");
 
-    // プレースホルダ部分の拡大 (invisible, ライト)
+    // バー部分の拡大 (bar, ライト)
     await sw.evaluate(async () => {
-      await chrome.storage.sync.set({ mutedWords: ["ゲーム"], hideMode: "invisible" });
+      await chrome.storage.sync.set({ mutedWords: ["ゲーム"], hideMode: "bar" });
     });
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("https://x.com/home", { waitUntil: "domcontentloaded" });
@@ -142,7 +145,7 @@ async function main() {
     if (box) {
       const pad = 12;
       await page.screenshot({
-        path: join(OUT, "invisible-placeholder-closeup.png"),
+        path: join(OUT, "bar-placeholder-closeup.png"),
         clip: {
           x: Math.max(0, box.x - pad),
           y: Math.max(0, box.y - pad),
@@ -150,7 +153,7 @@ async function main() {
           height: box.height + pad * 2,
         },
       });
-      console.log("saved", join(OUT, "invisible-placeholder-closeup.png"));
+      console.log("saved", join(OUT, "bar-placeholder-closeup.png"));
     }
 
     // collapse (詰めて非表示)

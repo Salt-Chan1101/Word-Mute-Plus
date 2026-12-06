@@ -3,16 +3,16 @@
  *
  * オプション画面のラジオ操作が chrome.storage.sync に保存され、
  * 開いている X タブ (モック) のコンテンツスクリプトへ即時反映されることを検証する。
+ * 旧設定 "invisible" が "bar" として扱われる後方互換も確認する。
  *
  * 実行: node test/mode-switch.mjs
  */
-import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import assert from "node:assert/strict";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EXT_PATH = join(__dirname, "..");
+const BAR_HEIGHT = 64;
 
 const { chromium } = await import(
   "file:///C:/Users/fish_/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs"
@@ -66,10 +66,10 @@ try {
   const initial = await state();
   check("initial hideMode=collapse is applied", initial.display === "none" && initial.height === 0,
     JSON.stringify(initial));
-  check("content script logs version", logs.some((l) => l.includes("[XWMP]") && l.includes("v1.1.0")),
+  check("content script logs version", logs.some((l) => l.includes("[XWMP]") && l.includes("v1.2.0")),
     JSON.stringify(logs));
 
-  // オプション画面で「高さを変えない」を選択
+  // オプション画面で「細いバー」を選択
   const opt = await context.newPage();
   await opt.goto(`chrome-extension://${extId}/options.html`);
   await opt.waitForTimeout(400);
@@ -77,21 +77,30 @@ try {
   check("options page shows collapse as selected initially", (await opt.isChecked("#modeCollapse")) === true,
     JSON.stringify(storedBefore));
 
-  await opt.click("#modeInvisible");
+  await opt.click("#modeBar");
   await opt.waitForTimeout(1000);
 
   const stored = await sw.evaluate(() => chrome.storage.sync.get("hideMode"));
-  check("radio writes hideMode=invisible", stored.hideMode === "invisible", JSON.stringify(stored));
-  check("options page shows invisible as selected", await opt.isChecked("#modeInvisible"));
+  check("radio writes hideMode=bar", stored.hideMode === "bar", JSON.stringify(stored));
+  check("options page shows bar as selected", await opt.isChecked("#modeBar"));
   check("options page shows applied mode text",
-    (await opt.locator("#modeStatus").innerText()).includes("高さを変えない"));
+    (await opt.locator("#modeStatus").innerText()).includes("細いバー"));
 
   const after = await state();
-  check("X tab switched to visibility:hidden", after.visibility === "hidden" && after.display !== "none",
+  check("X tab uses bar mode", after.visibility === "hidden" && after.display !== "none",
     JSON.stringify(after));
-  check("X tab keeps post height (not collapsed)", after.height > 0, JSON.stringify(after));
-  check("html mode class updated", after.htmlClass.includes("xwmp-mode-invisible") && !after.htmlClass.includes("xwmp-mode-collapse"),
+  check("X tab bar height is 64px", after.height !== null && Math.abs(after.height - BAR_HEIGHT) <= 1,
+    JSON.stringify(after));
+  check("html mode class updated", after.htmlClass.includes("xwmp-mode-bar") && !after.htmlClass.includes("xwmp-mode-collapse"),
     after.htmlClass);
+
+  // 旧設定 "invisible" の後方互換: コンテンツ側は bar として扱う
+  await sw.evaluate(async () => { await chrome.storage.sync.set({ hideMode: "invisible" }); });
+  await page.waitForTimeout(600);
+  const legacy = await state();
+  check("legacy invisible is treated as bar",
+    legacy.htmlClass.includes("xwmp-mode-bar") && Math.abs(legacy.height - BAR_HEIGHT) <= 1,
+    JSON.stringify(legacy));
 
   // 詰めて表示へ戻す
   await opt.click("#modeCollapse");

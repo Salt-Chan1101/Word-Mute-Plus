@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Word Mute Plus",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Xのポストを、引用ポスト内のワードも含めて検出し、該当ポストとそれを引用したポストを非表示にします。",
   "permissions": ["storage"],
   "host_permissions": [

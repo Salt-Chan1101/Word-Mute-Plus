@@ -10,10 +10,10 @@ Microsoft Edge 用の Manifest V3 拡張機能（`x.com` / `twitter.com`）。
 - 登録ワードを含む X のポストを非表示にする
 - **引用ポスト（引用元）内のワード**も検出し、その外側のポストも非表示にする（X 標準ワードミュートの補完）
 - **ミュート対象ポストを引用したポスト**も非表示にする（`status` ID を追跡）
-- 非表示のしかたを「高さを変えない（`invisible`）」と「詰める（`collapse`）」から選べる
-- `invisible` では空白に薄いプレースホルダを重ねる
+- 非表示のしかたを「細いバー（`bar`・高さ64px固定）」と「詰める（`collapse`）」から選べる
+- `bar` では細いバーに薄いプレースホルダを重ねる
 
-現在のバージョン: **1.1.0**（`manifest.json`）
+現在のバージョン: **1.2.0**（`manifest.json`）
 
 ## 技術スタック・制約
 
@@ -57,14 +57,15 @@ Microsoft Edge 用の Manifest V3 拡張機能（`x.com` / `twitter.com`）。
 
 ### 非表示モード（`hideMode`）
 
-`<html>` に `xwmp-mode-invisible` / `xwmp-mode-collapse` のどちらかを付与する。
+`<html>` に `xwmp-mode-bar` / `xwmp-mode-collapse` のどちらかを付与する。
 
-- `invisible`（既定）: `visibility:hidden`。**レイアウト領域を残す**ので総スクロール高が変わらない。
-  - `.xwmp-hidden, .xwmp-hidden *` を不可視化
+- `bar`（既定）: `.xwmp-hidden` を **高さ 64px 固定**（`--xwmp-bar-height`）の細いバーにする。
+  - 大きな画像付きポストでも縦幅を取りすぎない。0px にはしない
+  - 中身は `visibility:hidden`（`.xwmp-hidden *` も指定）で隠す
   - `.xwmp-hidden::after` で薄いプレースホルダ（`position:absolute`、`pointer-events:none`）。
-    `visibility:visible !important` で親の hidden を打ち消す
-  - 高さを変えないこと。プレースホルダは `absolute` のまま（レイアウトに寄与させない）
+    `visibility:visible !important` で親の hidden を打ち消す。バーの高さには寄与しない
 - `collapse`: `display:none`。隙間は残らないが総高さは縮む
+- 旧設定 `invisible` は `bar` として扱う（`sanitizeMode` と options 読み込みで正規化）
 - `applyMode()` は `scan()` のたびに呼び、X に `<html>` の class を消されても復元する
 
 ### スクロールバー対策（重要・壊さないこと）
@@ -82,7 +83,7 @@ Microsoft Edge 用の Manifest V3 拡張機能（`x.com` / `twitter.com`）。
 | キー | 型 | 既定 | 内容 |
 |---|---|---|---|
 | `mutedWords` | `string[]` | `[]` | ミュートワード |
-| `hideMode` | `"invisible" \| "collapse"` | `"invisible"` | 非表示の実装 |
+| `hideMode` | `"bar" \| "collapse"` | `"bar"` | 非表示の実装（旧 `"invisible"` は `"bar"` に正規化） |
 
 - `chrome.storage.onChanged` で即時反映。ワード変更時は `mutedStatusIds` をクリア
 - 設定ページのラジオは自動保存（「保存」ボタンなし）
@@ -110,9 +111,9 @@ file:///C:/Users/fish_/AppData/Roaming/npm/node_modules/@playwright/cli/node_mod
 
 ### テストの注意
 
-- `test/mode-switch.mjs` はログの **`v1.1.0` をハードコードで検証**している。
+- `test/mode-switch.mjs` はログの **`v1.2.0` をハードコードで検証**している。
   バージョンを上げたらテストと `README.md` のバージョン表記も更新する
-- `scroll.mjs` は「hideMode の有無で `scrollHeight` が不変か」を検証する（絶対値には依存しない）
+- `test/scroll.mjs` は `bar` が **64px 固定**になること、`collapse` が高さ 0 になることを検証する
 - fixture は X の DOM を模したもの。実 X のセレクタ変更を検知するものではない
 
 ## 変更時のチェックリスト
@@ -121,13 +122,13 @@ file:///C:/Users/fish_/AppData/Roaming/npm/node_modules/@playwright/cli/node_mod
 2. 実機で確認する場合は、**`edge://extensions` で拡張機能を再読み込み → X タブも再読み込み**
    （アンパック拡張はファイル変更だけでは既存タブに反映されない）
 3. バージョンを上げた場合は `manifest.json` / `test/mode-switch.mjs` / `README.md` を揃える
-4. UI 文言は日本語のまま。プレースホルダは控えめ・高さ不変を維持
+4. UI 文言は日本語のまま。プレースホルダは控えめ・高さ64px固定を維持
 5. セレクタを追加・変更するときはフォールバックも検討する
 
 ## 既知の落とし穴
 
-- **古いコンテンツスクリプト問題**: 設定画面だけ新しく、X タブが旧版だと「高さを変えない」を選んでも
-  `display:none` のまま。診断は設定ページの「適用中: … / 拡張機能 v…」と、
+- **古いコンテンツスクリプト問題**: 設定画面だけ新しく、X タブが旧版だと選んだモードが反映されない。
+  診断は設定ページの「適用中: … / 拡張機能 v…」と、
   X の DevTools コンソールの `[XWMP] v… loaded / hideMode = …`
 - `innerText` は非表示要素で空になる。テキスト取得に使わない
 - `visibility:hidden` は子要素が `visibility:visible` で復活し得るため `.xwmp-hidden *` も指定している
