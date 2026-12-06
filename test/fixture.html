@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>X Word Mute Plus - test fixture</title>
+</head>
+<body>
+  <!-- X (x.com) のタイムライン構造を模したテスト用ページ -->
+
+  <!-- cell 1: 通常ポスト (ミュートワードなし) -> 表示 -->
+  <div data-testid="cellInnerDiv" id="cell-normal">
+    <article data-testid="tweet" id="tweet-normal">
+      <div>
+        <a href="/alice" role="link"><span>Alice</span></a>
+        <a href="/alice" role="link"><span>@alice</span></a>
+        <a href="/alice/status/9001" role="link"><time datetime="2026-01-01T00:00:00Z">1時間</time></a>
+      </div>
+      <div data-testid="tweetText"><span>今日はいい天気ですね</span></div>
+    </article>
+  </div>
+
+  <!-- cell 2: ミュートワードを含むポスト -> 非表示 -->
+  <div data-testid="cellInnerDiv" id="cell-muted">
+    <article data-testid="tweet" id="tweet-muted">
+      <div>
+        <a href="/bob" role="link"><span>Bob</span></a>
+        <a href="/bob" role="link"><span>@bob</span></a>
+        <a href="/bob/status/1001" role="link"><time datetime="2026-01-01T00:00:00Z">2時間</time></a>
+      </div>
+      <div data-testid="tweetText"><span>新作</span><span>ゲーム</span><span>最高だね</span></div>
+    </article>
+  </div>
+
+  <!-- cell 3: 引用ポストの中にミュートワード (引用元) -> 非表示 -->
+  <div data-testid="cellInnerDiv" id="cell-quote-word">
+    <article data-testid="tweet" id="tweet-quote-word">
+      <div>
+        <a href="/carol" role="link"><span>Carol</span></a>
+        <a href="/carol" role="link"><span>@carol</span></a>
+        <a href="/carol/status/1002" role="link"><time datetime="2026-01-01T00:00:00Z">3時間</time></a>
+      </div>
+      <div data-testid="tweetText"><span>これ見て</span></div>
+      <!-- 引用ポスト (role=link のネスト) -->
+      <div role="link" tabindex="0" id="quoted-word">
+        <a href="/bob" role="link"><span>Bob</span></a>
+        <a href="/bob" role="link"><span>@bob</span></a>
+        <div data-testid="tweetText"><span>新作ゲーム最高だね</span></div>
+        <a href="/bob/status/1001" role="link"><time datetime="2026-01-01T00:00:00Z">2時間</time></a>
+      </div>
+    </article>
+  </div>
+
+  <!-- cell 4: ミュート対象ポスト(1001)を引用したポスト。本文にワードを含まない -> 非表示 -->
+  <div data-testid="cellInnerDiv" id="cell-quote-id">
+    <article data-testid="tweet" id="tweet-quote-id">
+      <div>
+        <a href="/dave" role="link"><span>Dave</span></a>
+        <a href="/dave" role="link"><span>@dave</span></a>
+        <a href="/dave/status/1003" role="link"><time datetime="2026-01-01T00:00:00Z">4時間</time></a>
+      </div>
+      <div data-testid="tweetText"><span>引用しました</span></div>
+      <div role="link" tabindex="0" id="quoted-id">
+        <a href="/bob" role="link"><span>Bob</span></a>
+        <a href="/bob" role="link"><span>@bob</span></a>
+        <a href="/bob/status/1001" role="link"><time datetime="2026-01-01T00:00:00Z">2時間</time></a>
+      </div>
+    </article>
+  </div>
+
+  <!-- cell 5: 単語境界テスト: "start" は "art" に一致しない -> 表示 -->
+  <div data-testid="cellInnerDiv" id="cell-boundary">
+    <article data-testid="tweet" id="tweet-boundary">
+      <div>
+        <a href="/erin" role="link"><span>Erin</span></a>
+        <a href="/erin" role="link"><span>@erin</span></a>
+        <a href="/erin/status/1004" role="link"><time datetime="2026-01-01T00:00:00Z">5時間</time></a>
+      </div>
+      <div data-testid="tweetText"><span>Let's start working</span></div>
+    </article>
+  </div>
+
+  <!-- cell 6: 大文字小文字テスト: "ART" 一致 (muted word "art" の場合) -->
+  <div data-testid="cellInnerDiv" id="cell-case">
+    <article data-testid="tweet" id="tweet-case">
+      <div>
+        <a href="/frank" role="link"><span>Frank</span></a>
+        <a href="/frank" role="link"><span>@frank</span></a>
+        <a href="/frank/status/1005" role="link"><time datetime="2026-01-01T00:00:00Z">6時間</time></a>
+      </div>
+      <div data-testid="tweetText"><span>I love ART so much</span></div>
+    </article>
+  </div>
+</body>
+</html>

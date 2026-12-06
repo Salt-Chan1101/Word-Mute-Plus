@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Word Mute Plus - 設定</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>X Word Mute Plus</h1>
+    <p class="lead">
+      登録したワードを含むポストを X のタイムラインから非表示にします。<br />
+      <strong>引用ポストの中に含まれるワード</strong>も検出し、そのポスト<strong>と、それを引用したポスト</strong>も非表示にします。
+    </p>
+
+    <section class="card">
+      <h2>ミュートワード</h2>
+      <form id="addForm" autocomplete="off">
+        <div class="input-row">
+          <input
+            type="text"
+            id="wordInput"
+            placeholder="非表示にしたいワードを入力"
+            maxlength="200"
+            required
+          />
+          <button type="submit" id="addBtn">追加</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <ul id="wordList" class="word-list"></ul>
+      <p id="emptyMsg" class="empty" hidden>まだワードが登録されていません。</p>
+    </section>
+
+    <section class="card">
+      <h2>非表示のしかた (スクロールバーの動き)</h2>
+      <p class="lead" style="margin-bottom:12px;">
+        非表示にしたポストの扱いを選べます。「高さを変えない」なら領域を残します。
+      </p>
+      <label class="mode-option">
+        <input type="radio" name="hideMode" value="invisible" id="modeInvisible" />
+        <span>
+          <strong>高さを変えない（推奨）</strong>
+          <small>中身だけ透明にし、ポストの領域はそのまま残します。総スクロール高が変わらず、スクロールバーが動きません。代わりに空白が残ります。</small>
+        </span>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="hideMode" value="collapse" id="modeCollapse" />
+        <span>
+          <strong>詰めて表示</strong>
+          <small>要素を取り除いて隙間を残しません。総高さは縮みますが、描画前に同期で非表示化してガタつきを抑えます。</small>
+        </span>
+      </label>
+      <p id="modeStatus" class="status" role="status" aria-live="polite"></p>
+      <p class="note">
+        設定は自動保存されます。拡張機能を更新した直後や、選択しても反映されない場合は、
+        <code>edge://extensions</code> でこの拡張機能を<strong>再読み込み</strong>し、
+        <strong>X のタブも再読み込み</strong>してください。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>一致のしかた</h2>
+      <ul class="rules">
+        <li>大文字 / 小文字は区別しません。</li>
+        <li>全角 / 半角は区別しません (例: ｶﾀｶﾅ / カタカナ、ＡＢＣ / ABC)。</li>
+        <li>日本語などは<strong>部分一致</strong>です (例: 「ゲーム」は「ゲーム実況」にも一致)。</li>
+        <li>英数字のみのワードは<strong>単語境界</strong>で一致します (例: 「art」は「start」には一致しません)。</li>
+        <li>本文と引用ポストの両方を検査します。</li>
+      </ul>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

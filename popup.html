@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>X Word Mute Plus</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <h1>X Word Mute Plus</h1>
+    <p class="desc">
+      ワードを含むポスト(引用ポスト内も)と、それを引用したポストを非表示にします。
+    </p>
+
+    <form id="addForm" autocomplete="off">
+      <div class="input-row">
+        <input type="text" id="wordInput" placeholder="ミュートワード" maxlength="200" required />
+        <button type="submit">追加</button>
+      </div>
+    </form>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <p class="count">登録ワード数: <strong id="count">0</strong></p>
+
+    <button type="button" id="openOptions" class="secondary">すべての設定を開く</button>
+    <p class="note">X (x.com / twitter.com) を開いているタブに反映されます。</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

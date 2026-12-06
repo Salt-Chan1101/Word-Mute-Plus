@@ -1,0 +1,66 @@
+/*
+ * X Word Mute Plus
+ *
+ * 非表示の実装は hideMode で切り替える。
+ *
+ *  - invisible (既定): visibility:hidden
+ *      レイアウト領域(高さ)はそのまま残し、中身だけ不可視にする。
+ *      => 総スクロール高が変わらず、スクロールバーが動かない。
+ *      (代わりに、非表示ポストの場所が空白として残る)
+ *
+ *  - collapse: display:none
+ *      要素をレイアウトから外して詰める。隙間は残らないが総高さは縮む。
+ *      => スクロールバーは動くが、描画前に同期で非表示化してフリッカーは抑える。
+ */
+
+/* ---- invisible (高さを変えない) ---- */
+html.xwmp-mode-invisible .xwmp-hidden,
+html.xwmp-mode-invisible .xwmp-hidden * {
+  visibility: hidden !important;
+  /* 領域は保持。クリック等も透過させない(visibility:hidden は不可操作) */
+}
+
+/* ---- collapse (詰める) ---- */
+html.xwmp-mode-collapse .xwmp-hidden {
+  display: none !important;
+}
+
+/* ---- invisible モードの薄いプレースホルダ ----
+   非表示ポストの領域に、何かがそこにあったことが分かる控えめな表示を重ねる。
+   position:absolute のオーバーレイなので、レイアウト高さ・総スクロール高は変えない。
+   (collapse モードでは要素ごと消えるので適用しない) */
+html.xwmp-mode-invisible .xwmp-hidden {
+  position: relative !important;
+  overflow: hidden !important;
+}
+html.xwmp-mode-invisible .xwmp-hidden::after {
+  content: "🔇 ミュートされたポスト";
+  visibility: visible !important; /* 親の visibility:hidden を打ち消す */
+  position: absolute !important;
+  inset: 8px !important;
+  z-index: 2147483646;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none; /* 下の(非表示の)要素を妨げない */
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px dashed rgba(113, 118, 123, 0.35);
+  background: rgba(113, 118, 123, 0.06); /* ごく薄い */
+  color: rgba(113, 118, 123, 0.85); /* 控えめなグレー */
+  font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: normal;
+  /* 高さが小さい領域では文字を隠す(はみ出し防止) */
+  overflow: hidden;
+}
+
+/* スクロール時のガタつきを抑える (Chromium のスクロールアンカリングを明示有効化) */
+html {
+  overflow-anchor: auto;
+}

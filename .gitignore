@@ -1,0 +1,6 @@
+# Playwright テスト用の一時プロファイル
+test/.tmp-*/
+.playwright-cli/
+
+# Node
+node_modules/

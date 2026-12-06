@@ -1,0 +1,122 @@
+:root {
+  color-scheme: light dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  background: #f5f7fa;
+  color: #1a1a1a;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: #15202b; color: #e7e9ea; }
+  .card { background: #1e2732; border-color: #38444d; }
+  input { background: #15202b; color: #e7e9ea; border-color: #38444d; }
+  .word-list li { background: #15202b; border-color: #38444d; }
+  button.secondary { background: transparent; color: #e7e9ea; border-color: #38444d; }
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+
+.lead {
+  margin: 0 0 20px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e1e8ed;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #cfd9de;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  color: inherit;
+}
+
+button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #1d9bf0;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.05); }
+
+button.secondary {
+  background: transparent;
+  color: #f4212e;
+  border: 1px solid #cfd9de;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.status {
+  min-height: 1.2em;
+  margin: 8px 0;
+  font-size: 13px;
+  color: #536471;
+}
+
+.word-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.word-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.empty { color: #536471; font-size: 13px; }
+
+.rules {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 非表示モードのラジオ */
+.mode-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid #e1e8ed; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+.mode-option input { margin-top: 3px; }
+.mode-option span { font-size: 13px; line-height: 1.5; }
+.mode-option small { display: block; color: #536471; margin-top: 4px; }
+
+.note { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: #536471; }
+.note code { font-size: 12px; background: rgba(113,118,123,0.12); padding: 1px 4px; border-radius: 4px; }
