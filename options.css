@@ -17,6 +17,7 @@ body {
   input { background: #15202b; color: #e7e9ea; border-color: #38444d; }
   .word-list li { background: #15202b; border-color: #38444d; }
   button.secondary { background: transparent; color: #e7e9ea; border-color: #38444d; }
+  button.toggle { border-color: #38444d; }
 }
 
 .container {
@@ -75,6 +76,15 @@ button.secondary {
   border: 1px solid #cfd9de;
   padding: 4px 10px;
   font-size: 12px;
+}
+
+button.toggle {
+  margin-top: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: transparent;
+  color: #1d9bf0;
+  border: 1px solid #cfd9de;
 }
 
 .status {

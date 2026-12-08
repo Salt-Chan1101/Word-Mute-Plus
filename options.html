@@ -30,8 +30,17 @@
       </form>
       <p id="status" class="status" role="status" aria-live="polite"></p>
 
-      <ul id="wordList" class="word-list"></ul>
-      <p id="emptyMsg" class="empty" hidden>まだワードが登録されていません。</p>
+      <button
+        type="button"
+        id="toggleListBtn"
+        class="toggle"
+        aria-expanded="false"
+        aria-controls="wordListPanel"
+      >登録済みのワードを表示</button>
+      <div id="wordListPanel" hidden>
+        <ul id="wordList" class="word-list"></ul>
+        <p id="emptyMsg" class="empty" hidden>まだワードが登録されていません。</p>
+      </div>
     </section>
 
     <section class="card">

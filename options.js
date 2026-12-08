@@ -13,6 +13,8 @@
   const input = document.getElementById("wordInput");
   const list = document.getElementById("wordList");
   const emptyMsg = document.getElementById("emptyMsg");
+  const toggleListBtn = document.getElementById("toggleListBtn");
+  const listPanel = document.getElementById("wordListPanel");
   const status = document.getElementById("status");
   const modeBar = document.getElementById("modeBar");
   const modeCollapse = document.getElementById("modeCollapse");
@@ -20,6 +22,7 @@
 
   /** @type {string[]} */
   let words = [];
+  let listOpen = false;
 
   function normalizeForCompare(s) {
     return (s || "").normalize("NFKC").toLowerCase().trim();
@@ -85,6 +88,15 @@
     await chrome.storage.sync.set({ [STORAGE_KEY]: words });
   }
 
+  function renderToggle() {
+    if (!toggleListBtn || !listPanel) return;
+    toggleListBtn.textContent = listOpen
+      ? "登録済みのワードを隠す"
+      : "登録済みのワードを表示 (" + words.length + ")";
+    toggleListBtn.setAttribute("aria-expanded", String(listOpen));
+    listPanel.hidden = !listOpen;
+  }
+
   function render() {
     list.innerHTML = "";
     for (let i = 0; i < words.length; i++) {
@@ -105,6 +117,7 @@
       list.appendChild(li);
     }
     emptyMsg.hidden = words.length > 0;
+    renderToggle();
   }
 
   async function addWord(raw) {
@@ -135,6 +148,14 @@
     input.value = "";
     addWord(value);
   });
+
+  // 登録済みワード一覧の表示 / 非表示
+  if (toggleListBtn) {
+    toggleListBtn.addEventListener("click", () => {
+      listOpen = !listOpen;
+      renderToggle();
+    });
+  }
 
   // モード切替
   if (modeBar) modeBar.addEventListener("change", () => { if (modeBar.checked) setMode("bar"); });
