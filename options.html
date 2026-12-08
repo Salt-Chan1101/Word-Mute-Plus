@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>X Word Mute Plus - 設定</title>
+  <title>X &amp; YouTube Word Mute Plus - 設定</title>
   <link rel="stylesheet" href="options.css" />
 </head>
 <body>
   <main class="container">
-    <h1>X Word Mute Plus</h1>
+    <h1>X &amp; YouTube Word Mute Plus</h1>
     <p class="lead">
-      登録したワードを含むポストを X のタイムラインから非表示にします。<br />
-      <strong>引用ポストの中に含まれるワード</strong>も検出し、そのポスト<strong>と、それを引用したポスト</strong>も非表示にします。
+      登録したワードを含む X のポストと、YouTube の動画・ショートを非表示にします。<br />
+      X では<strong>引用ポストの中に含まれるワード</strong>も検出し、そのポスト<strong>と、それを引用したポスト</strong>も非表示にします。
     </p>
 
     <section class="card">
@@ -37,27 +37,27 @@
     <section class="card">
       <h2>非表示のしかた</h2>
       <p class="lead" style="margin-bottom:12px;">
-        非表示にしたポストの見せ方を選べます。
+        非表示にしたポスト / 動画カードの見せ方を選べます。
       </p>
       <label class="mode-option">
         <input type="radio" name="hideMode" value="bar" id="modeBar" />
         <span>
           <strong>細いバー（推奨）</strong>
-          <small>非表示ポストを<strong>高さ 64px 固定</strong>の薄いバーに置き換えます。画像付きなど大きなポストでも縦幅を取りすぎません（0px にはなりません）。</small>
+          <small>非表示項目を<strong>高さ 64px 固定</strong>の薄いバーに置き換えます。画像付きなど大きなポストや動画カードでも縦幅を取りすぎません（0px にはなりません）。</small>
         </span>
       </label>
       <label class="mode-option">
         <input type="radio" name="hideMode" value="collapse" id="modeCollapse" />
         <span>
           <strong>詰めて表示</strong>
-          <small>要素を取り除いて隙間を残しません。非表示ポストの領域は完全に無くなります。</small>
+          <small>要素を取り除いて隙間を残しません。非表示項目の領域は完全に無くなります。</small>
         </span>
       </label>
       <p id="modeStatus" class="status" role="status" aria-live="polite"></p>
       <p class="note">
         設定は自動保存されます。拡張機能を更新した直後や、選択しても反映されない場合は、
         <code>edge://extensions</code> でこの拡張機能を<strong>再読み込み</strong>し、
-        <strong>X のタブも再読み込み</strong>してください。
+        <strong>X / YouTube のタブも再読み込み</strong>してください。
       </p>
     </section>
 
@@ -69,6 +69,7 @@
         <li>日本語などは<strong>部分一致</strong>です (例: 「ゲーム」は「ゲーム実況」にも一致)。</li>
         <li>英数字のみのワードは<strong>単語境界</strong>で一致します (例: 「art」は「start」には一致しません)。</li>
         <li>本文と引用ポストの両方を検査します。</li>
+        <li>YouTube では動画カード・ショートカード・検索結果・関連動画の<strong>タイトル</strong>を検査します（再生中の動画タイトルは対象外）。</li>
       </ul>
     </section>
   </main>

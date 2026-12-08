@@ -1,14 +1,14 @@
 /**
- * X Word Mute Plus - content script
+ * Word Mute Plus - X (x.com / twitter.com) content script
  *
- * X (x.com / twitter.com) のタイムライン上で、登録されたミュートワードを検出し、
+ * X のタイムライン上で、登録されたミュートワードを検出し、
  *   1. そのワードを含むポスト
  *   2. 引用ポスト内にそのワードを含むポスト (引用元のワードも検出する)
  *   3. ミュート対象のポストを引用したポスト
  * を非表示にする。
  *
  * --- 非表示のしかた (高さとスクロールバー) ---
- * 非表示は hideMode で切り替える:
+ * 非表示は hideMode (shared.js) で切り替える:
  *   - "bar" (既定): 高さ 64px 固定の細いバー。中身は visibility:hidden で隠し、
  *                   薄いプレースホルダを重ねる。元ポストが大きくても縦幅を取らない。
  *                   旧設定 "invisible" も "bar" として扱う (後方互換)。
@@ -16,31 +16,25 @@
  *
  * スクロールバーの連続移動を抑えるため:
  *   (a) MutationObserver のコールバックで *同期的に* スキャンし、
- *       requestAnimationFrame / setTimeout を挟まず "描画前に" 非表示化する
- *       (X が挿入した瞬間に高さが増えて見えてから消える、という二段動作を避ける)。
- *   (b) 毎回の "全解除 → 再付与" をやめ、現在の状態との *差分だけ* class を増減する
- *       (不要な class 変更で高さ/描画をゆらさない)。
+ *       requestAnimationFrame / setTimeout を挟まず "描画前に" 非表示化する。
+ *   (b) 毎回の "全解除 → 再付与" をやめ、現在の状態との *差分だけ* class を増減する。
  *   (c) テキスト取得は textContent 相当の独自走査を使い、CSS の表示状態に依存しない。
  *
- * テキスト比較:
- *   - NFKC 正規化 + 小文字化 + 空白畳み込み。
- *   - ミュートワードが ASCII 英数字のみなら単語境界一致、日本語などは部分一致。
- *   - X が絵文字を <img alt> で描画する場合は alt も対象。
- *   - 本文 + ネストされた引用ポストの両方を検査する。
- *   - ミュート対象ポストの status ID を記録し、その ID を引用しているポストも非表示にする。
- *
- * X は SPA で DOM を随時書き換えるため、MutationObserver + 定期再スキャンで追従する。
+ * テキスト比較・設定管理の共通処理は shared.js (window.XWMP) にある。
  */
 (() => {
   "use strict";
 
-  const MUTED_WORDS_KEY = "mutedWords";
-  const HIDE_MODE_KEY = "hideMode";
-  const HIDDEN_CLASS = "xwmp-hidden";
-  const MODE_COLLAPSE_CLASS = "xwmp-mode-collapse";
-  const MODE_BAR_CLASS = "xwmp-mode-bar";
-
-  const DEFAULT_HIDE_MODE = "bar"; // "bar" | "collapse" (旧 "invisible" は "bar" 扱い)
+  const {
+    HIDDEN_CLASS,
+    nodeText,
+    isWordMuted,
+    applyMode,
+    loadSettings,
+    watchSettings,
+    observeDom,
+    logLoaded,
+  } = window.XWMP;
 
   const TWEET_SELECTOR = 'article[data-testid="tweet"]';
   const TWEET_TEXT_SELECTOR = '[data-testid="tweetText"]';
@@ -48,56 +42,9 @@
   const QUOTED_SECTION_SELECTOR = '[role="link"]';
   const STATUS_LINK_SELECTOR = 'a[href*="/status/"]';
   const STATUS_RE = /\/status\/(\d+)/;
-  const ASCII_WORD_RE = /^[a-z0-9_]+$/i;
 
-  /** @type {string[]} 登録されたミュートワード */
-  let mutedWords = [];
-  /** @type {"bar"|"collapse"} 非表示の実装 */
-  let hideMode = DEFAULT_HIDE_MODE;
   /** @type {Set<string>} ミュート対象と判定されたポストの status ID */
   const mutedStatusIds = new Set();
-
-  // ------------------------------------------------------------------
-  // テキスト抽出・正規化
-  // ------------------------------------------------------------------
-
-  /** DOM ノードからレンダリング状態に依存しないテキストを取り出す */
-  function nodeText(node) {
-    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || "";
-    if (node.nodeType !== Node.ELEMENT_NODE) return "";
-    const el = /** @type {Element} */ (node);
-    const tag = el.tagName;
-    if (tag === "IMG") return el.getAttribute("alt") || "";
-    if (tag === "BR") return "\n";
-    let out = "";
-    for (const child of el.childNodes) out += nodeText(child);
-    return out;
-  }
-
-  /** 比較用の正規化: NFKC + 小文字 + 空白畳み込み */
-  function normalizeText(s) {
-    return (s || "")
-      .normalize("NFKC")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function escapeRegExp(s) {
-    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  /** haystack に needle が含まれるか */
-  function containsWord(haystack, needle) {
-    const n = normalizeText(needle);
-    if (!n) return false;
-    const h = normalizeText(haystack);
-    if (ASCII_WORD_RE.test(n)) {
-      const re = new RegExp("(?:^|[^a-z0-9_])" + escapeRegExp(n) + "(?![a-z0-9_])", "i");
-      return re.test(h);
-    }
-    return h.includes(n);
-  }
 
   // ------------------------------------------------------------------
   // ポスト解析
@@ -165,13 +112,8 @@
   }
 
   // ------------------------------------------------------------------
-  // ミュート判定
+  // ミュート判定・非表示対象
   // ------------------------------------------------------------------
-
-  function isWordMuted(text) {
-    if (mutedWords.length === 0) return false;
-    return mutedWords.some((w) => containsWord(text, w));
-  }
 
   /** 非表示対象のセル要素 */
   function cellOf(article) {
@@ -244,102 +186,23 @@
   }
 
   // ------------------------------------------------------------------
-  // 表示モード
-  // ------------------------------------------------------------------
-
-  function applyMode() {
-    const root = document.documentElement;
-    if (!root) return;
-    const collapse = hideMode === "collapse";
-    root.classList.toggle(MODE_COLLAPSE_CLASS, collapse);
-    root.classList.toggle(MODE_BAR_CLASS, !collapse);
-  }
-
-  // ------------------------------------------------------------------
-  // 設定の読み込み・監視
-  // ------------------------------------------------------------------
-
-  function sanitizeWords(value) {
-    return Array.isArray(value) ? value.filter((w) => typeof w === "string") : [];
-  }
-
-  function sanitizeMode(value) {
-    // 旧 "invisible" も "bar" に寄せる (後方互換)
-    return value === "collapse" ? "collapse" : "bar";
-  }
-
-  async function loadSettings() {
-    try {
-      const data = await chrome.storage.sync.get({
-        [MUTED_WORDS_KEY]: [],
-        [HIDE_MODE_KEY]: DEFAULT_HIDE_MODE,
-      });
-      mutedWords = sanitizeWords(data ? data[MUTED_WORDS_KEY] : []);
-      hideMode = sanitizeMode(data ? data[HIDE_MODE_KEY] : DEFAULT_HIDE_MODE);
-    } catch (err) {
-      console.warn("[XWMP] failed to load settings", err);
-      mutedWords = [];
-      hideMode = DEFAULT_HIDE_MODE;
-    }
-    applyMode();
-
-    // 動作確認用ログ (DevTools コンソールで実際に読まれている版とモードを確認できる)
-    try {
-      const version = chrome.runtime.getManifest ? chrome.runtime.getManifest().version : "?";
-      console.info(
-        "%c[XWMP]",
-        "color:#1d9bf0;font-weight:bold",
-        `v${version} loaded / hideMode = ${hideMode} / mutedWords = ${mutedWords.length}`
-      );
-    } catch (_) {
-      /* noop */
-    }
-  }
-
-  function watchStorage() {
-    if (!chrome.storage || !chrome.storage.onChanged) return;
-    chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== "sync") return;
-      let changed = false;
-
-      if (Object.prototype.hasOwnProperty.call(changes, MUTED_WORDS_KEY)) {
-        mutedWords = sanitizeWords(changes[MUTED_WORDS_KEY].newValue);
-        mutedStatusIds.clear(); // ワード変更時は判定をやり直す
-        changed = true;
-      }
-      if (Object.prototype.hasOwnProperty.call(changes, HIDE_MODE_KEY)) {
-        hideMode = sanitizeMode(changes[HIDE_MODE_KEY].newValue);
-        applyMode();
-        changed = true;
-      }
-      if (changed) safeScan();
-    });
-  }
-
-  // ------------------------------------------------------------------
   // 初期化
   // ------------------------------------------------------------------
 
   function init() {
     applyMode();
 
-    // MutationObserver は DOM 変更の microtask で発火し、ブラウザの paint より前。
-    // ここで同期スキャンして "描画前に" 非表示化することで、高さ変化のフリッカーを抑える。
-    const observer = new MutationObserver(() => safeScan());
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-      characterData: true,
+    observeDom(safeScan);
+
+    watchSettings(({ wordsChanged }) => {
+      if (wordsChanged) mutedStatusIds.clear(); // ワード変更時は判定をやり直す
+      safeScan();
     });
 
-    // X の SPA 遷移・遅延描画への追従 (保険)
-    window.addEventListener("popstate", safeScan);
-    window.addEventListener("hashchange", safeScan);
-    document.addEventListener("visibilitychange", safeScan);
-    setInterval(safeScan, 2000);
-
-    watchStorage();
-    loadSettings().then(safeScan);
+    loadSettings().then(() => {
+      logLoaded("x.com");
+      safeScan();
+    });
   }
 
   if (document.readyState === "loading") {

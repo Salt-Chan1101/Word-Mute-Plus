@@ -1,5 +1,5 @@
 /**
- * X Word Mute Plus - popup
+ * X & YouTube Word Mute Plus - popup
  * ワードのクイック追加と、登録数表示、オプションページを開く。
  */
 (() => {

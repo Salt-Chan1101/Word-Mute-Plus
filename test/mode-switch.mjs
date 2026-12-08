@@ -1,5 +1,5 @@
 /**
- * X Word Mute Plus - mode switch (options UI -> content script) test
+ * X & YouTube Word Mute Plus - mode switch (options UI -> content script) test
  *
  * オプション画面のラジオ操作が chrome.storage.sync に保存され、
  * 開いている X タブ (モック) のコンテンツスクリプトへ即時反映されることを検証する。
@@ -66,7 +66,7 @@ try {
   const initial = await state();
   check("initial hideMode=collapse is applied", initial.display === "none" && initial.height === 0,
     JSON.stringify(initial));
-  check("content script logs version", logs.some((l) => l.includes("[XWMP]") && l.includes("v1.2.0")),
+  check("content script logs version", logs.some((l) => l.includes("[XWMP]") && l.includes("v1.3.0")),
     JSON.stringify(logs));
 
   // オプション画面で「細いバー」を選択

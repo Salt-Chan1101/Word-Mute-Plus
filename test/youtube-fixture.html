@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>Word Mute Plus - YouTube test fixture</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    ytd-rich-grid-renderer,
+    ytd-rich-shelf-renderer,
+    ytd-watch-metadata { display: block; }
+    ytd-rich-item-renderer,
+    ytd-video-renderer,
+    ytd-compact-video-renderer { display: block; padding: 20px; border: 1px solid #ccc; margin: 8px; }
+    ytd-watch-metadata { padding: 20px; border: 2px solid #f00; }
+    yt-lockup-view-model,
+    ytm-shorts-lockup-view-model { display: block; }
+  </style>
+</head>
+<body>
+  <!-- 再生中の動画タイトル。カードではないのでミュート対象外 -->
+  <ytd-watch-metadata id="watch-metadata">
+    <h1><yt-formatted-string id="video-title">ゲーム実況の本編タイトル</yt-formatted-string></h1>
+  </ytd-watch-metadata>
+
+  <!-- ホームの動画グリッド -->
+  <ytd-rich-grid-renderer id="home-grid">
+    <ytd-rich-item-renderer id="card-normal">
+      <div id="content"><ytd-rich-grid-media>
+        <a href="/watch?v=1"></a>
+        <a id="video-title-link" href="/watch?v=1" title="今日はいい天気ですね">
+          <yt-formatted-string id="video-title">今日はいい天気ですね</yt-formatted-string>
+        </a>
+      </ytd-rich-grid-media></div>
+    </ytd-rich-item-renderer>
+
+    <ytd-rich-item-renderer id="card-muted">
+      <div id="content"><ytd-rich-grid-media>
+        <a href="/watch?v=2"></a>
+        <a id="video-title-link" href="/watch?v=2" title="新作ゲーム実況をやってみた">
+          <yt-formatted-string id="video-title">新作ゲーム実況をやってみた</yt-formatted-string>
+        </a>
+      </ytd-rich-grid-media></div>
+    </ytd-rich-item-renderer>
+
+    <!-- 単語境界: "start" は "art" に一致しない -> 表示 -->
+    <ytd-rich-item-renderer id="card-boundary">
+      <div id="content"><ytd-rich-grid-media>
+        <a id="video-title-link" href="/watch?v=3" title="Let's start working">
+          <yt-formatted-string id="video-title">Let's start working</yt-formatted-string>
+        </a>
+      </ytd-rich-grid-media></div>
+    </ytd-rich-item-renderer>
+
+    <!-- 大文字小文字: "ART" は "art" に一致 -> 非表示 -->
+    <ytd-rich-item-renderer id="card-case">
+      <div id="content"><ytd-rich-grid-media>
+        <a id="video-title-link" href="/watch?v=4" title="I love ART so much">
+          <yt-formatted-string id="video-title">I love ART so much</yt-formatted-string>
+        </a>
+      </ytd-rich-grid-media></div>
+    </ytd-rich-item-renderer>
+  </ytd-rich-grid-renderer>
+
+  <!-- Shorts の棚 -->
+  <ytd-rich-shelf-renderer id="shorts-shelf" is-shorts>
+    <ytd-rich-item-renderer id="short-normal">
+      <ytm-shorts-lockup-view-model>
+        <a href="/shorts/11">
+          <span class="shortsLockupViewModelHostMetadataTitle">普通のショート</span>
+        </a>
+      </ytm-shorts-lockup-view-model>
+    </ytd-rich-item-renderer>
+
+    <ytd-rich-item-renderer id="short-muted">
+      <ytm-shorts-lockup-view-model>
+        <a href="/shorts/12">
+          <span class="shortsLockupViewModelHostMetadataTitle">ゲームのショート</span>
+        </a>
+      </ytm-shorts-lockup-view-model>
+    </ytd-rich-item-renderer>
+  </ytd-rich-shelf-renderer>
+
+  <!-- 検索結果 -->
+  <ytd-video-renderer id="search-muted">
+    <a id="video-title" href="/watch?v=5" title="ゲーム音楽の検索結果">ゲーム音楽の検索結果</a>
+  </ytd-video-renderer>
+
+  <!-- 再生ページの関連動画 -->
+  <ytd-compact-video-renderer id="compact-muted">
+    <a id="video-title" href="/watch?v=6" title="関連動画: ゲームの話">関連動画: ゲームの話</a>
+  </ytd-compact-video-renderer>
+
+  <!-- 新 UI のロックアップ (ytd-rich-item-renderer の中に入れ子) -->
+  <ytd-rich-item-renderer id="card-lockup">
+    <yt-lockup-view-model>
+      <a class="yt-lockup-metadata-view-model__title" href="/watch?v=7">ゲームのロックアップ</a>
+    </yt-lockup-view-model>
+  </ytd-rich-item-renderer>
+</body>
+</html>

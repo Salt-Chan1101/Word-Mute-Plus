@@ -1,5 +1,5 @@
 /**
- * X Word Mute Plus - options page
+ * X & YouTube Word Mute Plus - options page
  * ミュートワードの一覧表示・追加・削除。chrome.storage.sync に保存する。
  */
 (() => {

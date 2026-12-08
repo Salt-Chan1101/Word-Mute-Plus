@@ -1,5 +1,5 @@
 /**
- * X Word Mute Plus - screenshot generator
+ * X & YouTube Word Mute Plus - screenshot generator
  *
  * Edge に拡張機能を読み込み、X 風のデモページで
  *   - bar モード (高さ 64px の細いバー) ライト / ダーク
@@ -51,7 +51,7 @@ const quoteBox = (name, handle, text, statusId) => `
 
 function makeHtml() {
   return `<!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><title>X Word Mute Plus demo</title>
+<html lang="ja"><head><meta charset="UTF-8"><title>X &amp; YouTube Word Mute Plus demo</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }

@@ -1,25 +1,28 @@
 /*
- * X Word Mute Plus
+ * Word Mute Plus - 共通スタイル (X / YouTube)
  *
  * 非表示の実装は hideMode で切り替える。
  *
  *  - bar (既定): 高さ 64px の細いバー + 薄いプレースホルダ
- *      元ポストが大きな画像付きでも縦幅を固定できる。0px にはせず、
+ *      元ポスト / 動画カードが大きな画像付きでも縦幅を固定できる。0px にはせず、
  *      何かが非表示になったことが分かる細いバーを残す。
  *
  *  - collapse: display:none
  *      要素をレイアウトから外して詰める。隙間は残らない。
  *
  * 高さは --xwmp-bar-height で調整できる (56〜72px 目安)。
+ * プレースホルダ文言は --xwmp-placeholder で差し替える (youtube.css を参照)。
  */
 
 html.xwmp-mode-bar {
   --xwmp-bar-height: 64px;
+  --xwmp-placeholder: "🔇 ミュートされたポスト";
 }
 
 /* ---- bar (高さ固定の細いバー) ---- */
 html.xwmp-mode-bar .xwmp-hidden {
   position: relative !important;
+  display: block !important;
   box-sizing: border-box !important;
   height: var(--xwmp-bar-height, 64px) !important;
   min-height: var(--xwmp-bar-height, 64px) !important;
@@ -37,7 +40,7 @@ html.xwmp-mode-bar .xwmp-hidden * {
 
 /* 細いバーに重ねるプレースホルダ (absolute なのでバーの高さに影響しない) */
 html.xwmp-mode-bar .xwmp-hidden::after {
-  content: "🔇 ミュートされたポスト";
+  content: var(--xwmp-placeholder);
   visibility: visible !important; /* 親の visibility:hidden を打ち消す */
   position: absolute !important;
   inset: 8px !important;

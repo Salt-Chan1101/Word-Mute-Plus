@@ -1,5 +1,5 @@
 /**
- * X Word Mute Plus - smoke test (Playwright + Microsoft Edge)
+ * X & YouTube Word Mute Plus - smoke test (Playwright + Microsoft Edge)
  *
  * X のドメイン (https://x.com) を page.route でローカル fixture に差し替え、
  * コンテンツスクリプトの注入とミュート動作を検証する。

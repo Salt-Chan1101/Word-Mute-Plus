@@ -1,16 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "X Word Mute Plus",
-  "version": "1.2.0",
-  "description": "Xのポストを、引用ポスト内のワードも含めて検出し、該当ポストとそれを引用したポストを非表示にします。",
+  "name": "X & YouTube Word Mute Plus",
+  "version": "1.3.0",
+  "description": "X のポストと YouTube の動画・ショートのタイトルを、登録したワードで非表示にします。",
   "permissions": ["storage"],
   "host_permissions": [
     "https://x.com/*",
-    "https://twitter.com/*"
+    "https://twitter.com/*",
+    "https://www.youtube.com/*"
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "X Word Mute Plus"
+    "default_title": "X & YouTube Word Mute Plus"
   },
   "options_page": "options.html",
   "background": {
@@ -19,8 +20,14 @@
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["content.js"],
+      "js": ["shared.js", "content.js"],
       "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["shared.js", "youtube.js"],
+      "css": ["content.css", "youtube.css"],
       "run_at": "document_idle"
     }
   ]

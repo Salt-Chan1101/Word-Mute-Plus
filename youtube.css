@@ -1,0 +1,10 @@
+/*
+ * Word Mute Plus - YouTube 用の追加スタイル
+ *
+ * 共通の bar / collapse は content.css が担当する。
+ * ここでは YouTube 向けにプレースホルダ文言だけ差し替える。
+ */
+
+html.xwmp-mode-bar {
+  --xwmp-placeholder: "🔇 ミュートされた動画";
+}

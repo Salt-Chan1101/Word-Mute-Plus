@@ -1,5 +1,5 @@
 /**
- * X Word Mute Plus - bar height / scrollbar test
+ * X & YouTube Word Mute Plus - bar height / scrollbar test
  *
  * 非表示モードの高さとプレースホルダを検証する。
  *   - bar      : 大きなポストでも高さ 64px 固定の細いバーになる
